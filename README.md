@@ -25,7 +25,7 @@ You need Node.js 22.23 or newer and pnpm.
 
 ```sh
 pnpm install
-pnpm dev        # editor at http://localhost:5173/app/
+pnpm dev        # editor at http://localhost:5173/
 pnpm dev:site   # landing and legal pages at http://localhost:4321
 ```
 
@@ -33,11 +33,13 @@ The editor starts with a sample Rome → Florence trip, so the map and the split
 are visible immediately.
 
 ```sh
-pnpm test       # unit tests
-pnpm build      # production build
-pnpm preview    # serve the built site
+pnpm test         # unit tests
+pnpm build        # production build of both apps
+pnpm preview      # serve the built landing page
+pnpm preview:app  # serve the built editor
 ```
 
-The repository is a pnpm workspace with two apps: `apps/app` is the React
-editor, served under `/app/`, and `apps/site` is the Astro landing page and
-content pages, served at `/`.
+The repository is a pnpm workspace with two apps, each deployed on its own
+domain: `apps/app` is the React editor, and `apps/site` is the Astro landing
+page and content pages. The site links to the editor through `PUBLIC_APP_URL`
+(see `apps/site/.env.example`).

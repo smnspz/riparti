@@ -9,8 +9,8 @@ updated: 2026-11-04
 
 ## Titolare del trattamento
 
-Riparti è un progetto personale gestito da [NOME E COGNOME], contattabile
-all'indirizzo [EMAIL].
+Riparti è un progetto personale gestito da Simone Rosani, contattabile
+all'indirizzo [rsn.smn@gmail.com](mailto:rsn.smn@gmail.com).
 
 ## In breve
 
@@ -32,12 +32,12 @@ browser. Sono dati tecnici, non cookie, e non vengono mai inviati a Riparti.
 
 ## Dati conservati nel browser
 
-| Chiave                   | Contenuto                                      |
-| ------------------------ | ---------------------------------------------- |
-| `backseat.theme`         | Tema chiaro o scuro                            |
-| `backseat.language`      | Lingua dell'interfaccia                        |
-| `backseat.trip`          | passeggeri, tratte, prezzi e pedaggi del viaggio |
-| `backseat.paypalHandle`  | Handle PayPal.Me usato per le richieste di pagamento |
+| Chiave                  | Contenuto                                            |
+| ----------------------- | ---------------------------------------------------- |
+| `riparti.theme`         | Tema chiaro o scuro                                  |
+| `riparti.language`      | Lingua dell'interfaccia                              |
+| `riparti.trip`          | Passeggeri, tratte, prezzi e pedaggi del viaggio     |
+| `riparti.paypalHandle`  | Handle PayPal.Me usato per le richieste di pagamento |
 
 Questi valori restano sul dispositivo finché non cancelli i dati del sito dal
 browser. Non sono accessibili al gestore del sito.
@@ -67,15 +67,19 @@ par. 1, lett. b, GDPR) e sul legittimo interesse a mostrare mappa e percorsi
 
 ## Conservazione
 
-Riparti non conserva dati personali su un server. Il fornitore di hosting può
-registrare log tecnici, compresi gli indirizzi IP, per [PERIODO], secondo la
-propria informativa: [FORNITORE DI HOSTING].
+Riparti non conserva dati personali su un server. Il fornitore di hosting è
+Cloudflare, Inc.: può registrare log tecnici, compresi gli indirizzi IP, e li
+conserva per il periodo necessario alle finalità descritte nella propria
+informativa privacy
+([cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/),
+sezione «Data retention»).
 
 ## I tuoi diritti
 
 Puoi chiedere accesso, rettifica, cancellazione, limitazione e portabilità dei
-dati, e opporti al trattamento, scrivendo a [EMAIL]. Hai inoltre diritto di
-proporre reclamo al Garante per la protezione dei dati personali.
+dati, e opporti al trattamento, scrivendo a
+[rsn.smn@gmail.com](mailto:rsn.smn@gmail.com). Hai inoltre diritto di proporre
+reclamo al Garante per la protezione dei dati personali.
 
 ## Modifiche
 

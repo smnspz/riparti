@@ -16,11 +16,38 @@ const year = new Date().getFullYear()
     class="mx-auto flex w-full max-w-5xl flex-col gap-3 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
   >
     <p>© {year} Riparti — {copy.footerNote}</p>
-    <a
-      href={copy.privacyHref}
-      class="text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
-    >
-      {copy.privacy}
-    </a>
+    <div class="footer-links">
+      <a href={copy.faqHref} class="footer-link">{copy.faq}</a>
+      <a href={copy.privacyHref} class="footer-link">{copy.privacy}</a>
+    </div>
   </div>
 </footer>
+
+<style>
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 1rem;
+  }
+
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    color: var(--muted-foreground);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color 160ms ease;
+  }
+
+  .footer-link:hover {
+    color: var(--foreground);
+  }
+
+  @media (pointer: coarse) {
+    .footer-link {
+      min-height: 2.75rem;
+    }
+  }
+</style>

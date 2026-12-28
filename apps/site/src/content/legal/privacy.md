@@ -9,7 +9,8 @@ updated: 2026-11-04
 
 ## Data controller
 
-Riparti is a personal project run by [FULL NAME], reachable at [EMAIL].
+Riparti is a personal project run by Simone Rosani, reachable at
+[rsn.smn@gmail.com](mailto:rsn.smn@gmail.com).
 
 ## In short
 
@@ -31,12 +32,12 @@ Riparti.
 
 ## Data stored in your browser
 
-| Key                      | Content                                        |
-| ------------------------ | ---------------------------------------------- |
-| `backseat.theme`         | Light or dark theme                            |
-| `backseat.language`      | Interface language                             |
-| `backseat.trip`          | Passengers, legs, prices, and tolls of the trip |
-| `backseat.paypalHandle`  | PayPal.Me handle used for payment requests     |
+| Key                     | Content                                         |
+| ----------------------- | ----------------------------------------------- |
+| `riparti.theme`         | Light or dark theme                             |
+| `riparti.language`      | Interface language                              |
+| `riparti.trip`          | Passengers, legs, prices, and tolls of the trip |
+| `riparti.paypalHandle`  | PayPal.Me handle used for payment requests      |
 
 These values stay on the device until you clear the site data in your browser.
 The site operator cannot read them.
@@ -65,15 +66,18 @@ on the legitimate interest in showing maps and routes (Art. 6(1)(f) GDPR).
 
 ## Retention
 
-Riparti stores no personal data on a server. The hosting provider may keep
-technical logs, including IP addresses, for [PERIOD], under its own notice:
-[HOSTING PROVIDER].
+Riparti stores no personal data on a server. The hosting provider is
+Cloudflare, Inc.: it may keep technical logs, including IP addresses, for as
+long as needed for the purposes described in its privacy policy
+([cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/),
+section "Data retention").
 
 ## Your rights
 
 You can request access, rectification, erasure, restriction, and portability,
-and object to processing, by writing to [EMAIL]. You also have the right to
-lodge a complaint with your data protection authority.
+and object to processing, by writing to
+[rsn.smn@gmail.com](mailto:rsn.smn@gmail.com). You also have the right to lodge
+a complaint with your data protection authority.
 
 ## Changes
 

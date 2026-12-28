@@ -14,7 +14,7 @@ import {
 } from './seedTrip'
 
 /** Storage key holding the saved trip. */
-export const TRIP_STORAGE_KEY = 'backseat.trip'
+export const TRIP_STORAGE_KEY = 'riparti.trip'
 
 /** How long two edits to the same target merge into one undo step. */
 const HISTORY_COALESCE_MS = 800

@@ -1,0 +1,901 @@
+---
+import type { Language } from '../i18n/ui'
+import {
+  DEMO_LABELS,
+  DEMO_PASSENGERS,
+  computeTotals,
+  demoLegs,
+  formatEuros,
+} from '../lib/demo'
+
+interface Props {
+  lang: Language
+}
+
+const { lang } = Astro.props
+const labels = DEMO_LABELS[lang]
+const legs = demoLegs(lang)
+const totals = computeTotals(DEMO_PASSENGERS, legs)
+
+const copy = {
+  it: {
+    example: 'Esempio',
+    meta: '2 tratte · 3 passeggeri',
+    passenger: 'Passeggero',
+    leg: 'Tratta',
+    total: 'Totale',
+    totalTrip: 'Totale viaggio',
+    sum: 'Le quote sommano al totale.',
+    hint: 'Tocca un nome per aggiungerlo o toglierlo da una tratta.',
+    reset: 'Ripristina',
+    min: 'Ogni tratta ha almeno un passeggero.',
+    resetDone: 'Esempio ripristinato.',
+    tableLabel: 'Esempio di divisione del viaggio per tratta',
+  },
+  en: {
+    example: 'Example',
+    meta: '2 legs · 3 passengers',
+    passenger: 'Passenger',
+    leg: 'Leg',
+    total: 'Total',
+    totalTrip: 'Trip total',
+    sum: 'Shares add up to the total.',
+    hint: 'Tap a name to add or remove them from a leg.',
+    reset: 'Reset',
+    min: 'Every leg needs at least one passenger.',
+    resetDone: 'Example reset.',
+    tableLabel: 'Example of splitting a trip by leg',
+  },
+} as const
+
+const text = copy[lang]
+
+// The client rebuilds the same state from this data; the HTML below is the
+// server-rendered first paint, so the demo is readable without JavaScript.
+const demoData = JSON.stringify({
+  passengers: DEMO_PASSENGERS,
+  legs,
+})
+---
+
+<section
+  class="route-demo"
+  aria-labelledby="demo-title"
+  data-route-demo
+  data-locale={lang}
+  data-msg-min={text.min}
+  data-msg-reset={text.resetDone}
+>
+  <div class="route-demo__inner">
+    <div class="demo-head">
+      <div>
+        <h2 class="demo-title" id="demo-title">{labels.trip}</h2>
+        <p class="demo-meta">
+          <span class="demo-example">{text.example}</span> · {text.meta}
+        </p>
+      </div>
+      <button class="demo-reset" type="button" data-demo-reset>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 4v6h6" />
+          <path d="M20 20v-6h-6" />
+          <path d="M5.5 15a7 7 0 0 0 11.9 2.1L20 14" />
+          <path d="M18.5 9a7 7 0 0 0-11.9-2.1L4 10" />
+        </svg>
+        {text.reset}
+      </button>
+    </div>
+
+    <div class="route-rail" aria-hidden="true">
+      <div class="rail-track">
+        <span class="rail-line"></span>
+        {
+          labels.stops.map((stop, index) => (
+            <span
+              class:list={[
+                'rail-stop',
+                { 'is-first': index === 0, 'is-last': index === 2 },
+              ]}
+              style={`--at: ${index * 50}%`}
+            >
+              <b>{stop}</b>
+              <i class="rail-dot"></i>
+            </span>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="matrix" role="table" aria-label={text.tableLabel}>
+      <div class="matrix-row matrix-head" role="row">
+        <span class="col-name" role="columnheader">{text.passenger}</span>
+        {
+          legs.map((leg, index) => (
+            <span class="col-leg" role="columnheader">
+              <span
+                class="leg-badge"
+                style={`--leg-color: var(--route-badge-${index + 1})`}
+                aria-hidden="true"
+              >
+                {index + 1}
+              </span>
+              <span class="leg-head-text">
+                <span class="leg-head-label">{text.leg} {index + 1}</span>
+                <b class="leg-head-total" data-leg-total={index}>
+                  {formatEuros(leg.costCents, lang)}
+                </b>
+              </span>
+            </span>
+          ))
+        }
+        <span class="col-total" role="columnheader">{text.total}</span>
+      </div>
+
+      {
+        DEMO_PASSENGERS.map((passenger, rowIndex) => (
+          <div
+            class="matrix-row matrix-passenger"
+            role="row"
+            style={`--passenger-color: var(--route-${passenger.color}); --row: ${rowIndex}`}
+          >
+            <span class="col-name" role="rowheader">
+              <i class="passenger-dot" aria-hidden="true" />
+              <span>{passenger.name}</span>
+            </span>
+            {legs.map((leg, legIndex) => {
+              const isOn = leg.riders.includes(passenger.id)
+              return (
+                <span class="col-leg" role="cell">
+                  <span class="leg-track" aria-hidden="true">
+                    <span
+                      class:list={['leg-track-fill', { 'is-on': isOn }]}
+                      data-segment={`${passenger.id}-${legIndex}`}
+                    />
+                  </span>
+                  <button
+                    class:list={['leg-toggle', { 'is-on': isOn }]}
+                    type="button"
+                    data-ride-toggle
+                    data-passenger={passenger.id}
+                    data-leg={legIndex}
+                    aria-pressed={isOn ? 'true' : 'false'}
+                    aria-label={`${passenger.name}, ${labels.legs[legIndex]}`}
+                  >
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m3.5 8.5 3 3 6-6" />
+                    </svg>
+                  </button>
+                </span>
+              )
+            })}
+            <span class="col-total" role="cell">
+              <b data-total={passenger.id}>
+                {formatEuros(totals.byPassenger[passenger.id] ?? 0, lang)}
+              </b>
+            </span>
+          </div>
+        ))
+      }
+
+      <div class="matrix-row matrix-foot" role="row">
+        <span class="col-name" role="rowheader">{text.totalTrip}</span>
+        <span class="matrix-sum" role="cell">{text.sum}</span>
+        <span class="col-total" role="cell">
+          <b data-grand-total>{formatEuros(totals.totalCents, lang)}</b>
+        </span>
+      </div>
+    </div>
+
+    <p class="demo-hint">{text.hint}</p>
+    <p class="demo-alert" role="alert" data-demo-alert></p>
+    <p class="sr-only" role="status" aria-live="polite" data-demo-status></p>
+
+    <script is:inline type="application/json" data-demo-data set:html={demoData} />
+  </div>
+</section>
+
+<script>
+  import { splitCents } from '../lib/demo'
+
+  interface DemoData {
+    passengers: { id: string; name: string; color: number }[]
+    legs: { id: string; from: string; to: string; costCents: number; riders: string[] }[]
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-route-demo]')
+
+  if (root !== null) {
+    const dataElement = root.querySelector<HTMLScriptElement>('[data-demo-data]')
+    const data = dataElement?.textContent
+      ? (JSON.parse(dataElement.textContent) as DemoData)
+      : null
+
+    if (data !== null) {
+      const locale = root.dataset.locale === 'en' ? 'en-IE' : 'it-IT'
+      const formatter = new Intl.NumberFormat(locale, {
+        style: 'currency',
+        currency: 'EUR',
+      })
+      const format = (cents: number): string => formatter.format(cents / 100)
+      const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches
+      const status = root.querySelector<HTMLElement>('[data-demo-status]')
+      const alert = root.querySelector<HTMLElement>('[data-demo-alert]')
+      const grandTotal = root.querySelector<HTMLElement>('[data-grand-total]')
+      const resetButton = root.querySelector<HTMLButtonElement>(
+        '[data-demo-reset]',
+      )
+
+      // Riders are kept as a matrix: passenger row × leg column
+      const riding = data.passengers.map((passenger) =>
+        data.legs.map((leg) => leg.riders.includes(passenger.id)),
+      )
+
+      /**
+       * Repaint every toggle, segment and amount from the current state.
+       *
+       * @param changedPassenger - Passenger whose amount should be announced,
+       *   or undefined when the whole example was reset.
+       * @returns Nothing.
+       */
+      function render(changedPassenger?: string): void {
+        // Initializations
+        const totalsByPassenger: Record<string, number> = Object.fromEntries(
+          data.passengers.map((passenger) => [passenger.id, 0]),
+        )
+
+        // Compute the shares from the passengers currently on each leg
+        data.legs.forEach((leg, legIndex) => {
+          const riders = data.passengers.filter(
+            (_, passengerIndex) => riding[passengerIndex]?.[legIndex] === true,
+          )
+          const shares = splitCents(leg.costCents, riders.length)
+          riders.forEach((passenger, shareIndex) => {
+            totalsByPassenger[passenger.id] =
+              (totalsByPassenger[passenger.id] ?? 0) +
+              (shares[shareIndex] ?? 0)
+          })
+        })
+
+        // Repaint the toggles and their lines
+        data.passengers.forEach((passenger, passengerIndex) => {
+          data.legs.forEach((_, legIndex) => {
+            const isOn = riding[passengerIndex]?.[legIndex] === true
+            const button = root?.querySelector<HTMLButtonElement>(
+              `[data-ride-toggle][data-passenger="${passenger.id}"][data-leg="${legIndex}"]`,
+            )
+            const segment = root?.querySelector<HTMLElement>(
+              `[data-segment="${passenger.id}-${legIndex}"]`,
+            )
+
+            button?.classList.toggle('is-on', isOn)
+            button?.setAttribute('aria-pressed', isOn ? 'true' : 'false')
+            segment?.classList.toggle('is-on', isOn)
+          })
+
+          // Repaint this passenger's total
+          const total = root?.querySelector<HTMLElement>(
+            `[data-total="${passenger.id}"]`,
+          )
+          if (total !== null && total !== undefined) {
+            total.textContent = format(
+              totalsByPassenger[passenger.id] ?? 0,
+            )
+
+            // Flash the total only when the user changed something
+            if (!reduceMotion) {
+              total.classList.remove('is-updated')
+              void total.offsetWidth
+              total.classList.add('is-updated')
+            }
+          }
+        })
+
+        // The trip total never changes, but keep it in the same render path
+        const tripTotal = data.legs.reduce(
+          (sum, leg) => sum + leg.costCents,
+          0,
+        )
+        if (grandTotal !== null) {
+          grandTotal.textContent = format(tripTotal)
+        }
+
+        // Announce the changed passenger's new amount
+        if (status !== null && changedPassenger !== undefined) {
+          const name =
+            data.passengers.find(
+              (passenger) => passenger.id === changedPassenger,
+            )?.name ?? ''
+          status.textContent = `${name}: ${format(
+            totalsByPassenger[changedPassenger] ?? 0,
+          )}`
+        }
+      }
+
+      // Bind every toggle
+      root
+        .querySelectorAll<HTMLButtonElement>('[data-ride-toggle]')
+        .forEach((button) => {
+          button.addEventListener('click', () => {
+            const passengerId = button.dataset.passenger
+            const legIndex = Number(button.dataset.leg)
+            const passengerIndex = data.passengers.findIndex(
+              (passenger) => passenger.id === passengerId,
+            )
+
+            if (
+              passengerId === undefined ||
+              passengerIndex < 0 ||
+              !Number.isInteger(legIndex)
+            ) {
+              return
+            }
+
+            const ridersOnLeg = riding.reduce(
+              (count, row) => count + (row[legIndex] === true ? 1 : 0),
+              0,
+            )
+            const isOn = riding[passengerIndex]?.[legIndex] === true
+
+            // A leg always needs at least one passenger. The visible alert owns
+            // this message; the status region stays for amount updates only.
+            if (isOn && ridersOnLeg <= 1) {
+              if (alert !== null) {
+                alert.textContent = root.dataset.msgMin ?? ''
+              }
+              return
+            }
+
+            const row = riding[passengerIndex]
+            if (row !== undefined) {
+              row[legIndex] = !isOn
+            }
+            if (alert !== null) {
+              alert.textContent = ''
+            }
+            render(passengerId)
+          })
+        })
+
+      // Restore the example exactly as it ships
+      resetButton?.addEventListener('click', () => {
+        data.passengers.forEach((passenger, passengerIndex) => {
+          data.legs.forEach((leg, legIndex) => {
+            const row = riding[passengerIndex]
+            if (row !== undefined) {
+              row[legIndex] = leg.riders.includes(passenger.id)
+            }
+          })
+        })
+        render()
+        if (alert !== null) {
+          alert.textContent = ''
+        }
+        if (status !== null) {
+          status.textContent = root.dataset.msgReset ?? ''
+        }
+      })
+    }
+  }
+</script>
+
+<style>
+  .route-demo {
+    position: relative;
+    isolation: isolate;
+    margin-block: clamp(1.5rem, 2.5vw, 2rem) 0;
+    padding-block: clamp(1.5rem, 2.5vw, 2rem);
+  }
+
+  /* Bleed the sheet to the viewport while the content keeps the page column */
+  .route-demo::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    z-index: -1;
+    width: 100vw;
+    transform: translateX(-50%);
+    border-block: 1px solid var(--border);
+    background: color-mix(in oklch, var(--primary) 5%, var(--background));
+  }
+
+  .route-demo__inner {
+    width: 100%;
+  }
+
+  .demo-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .demo-title {
+    font-family: var(--font-heading);
+    font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .demo-meta {
+    margin-top: 0.25rem;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+  }
+
+  .demo-example {
+    color: var(--foreground);
+    font-weight: 500;
+  }
+
+  .demo-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 1.2);
+    padding: 0.35rem 0.75rem;
+    background: var(--background);
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition:
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .demo-reset:hover {
+    border-color: var(--foreground);
+    color: var(--foreground);
+  }
+
+  .demo-reset svg {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  .route-rail {
+    display: grid;
+    grid-template-columns: minmax(7rem, 9rem) 1fr 1fr minmax(4.5rem, 6rem);
+    margin-top: clamp(1.25rem, 2vw, 1.5rem);
+  }
+
+  .rail-track {
+    position: relative;
+    grid-column: 2 / 4;
+    height: 2.4rem;
+  }
+
+  .rail-line {
+    position: absolute;
+    top: 1.3rem;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .rail-stop {
+    position: absolute;
+    top: 0;
+    left: var(--at);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    transform: translateX(-50%);
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .rail-stop.is-first {
+    align-items: flex-start;
+    transform: none;
+  }
+
+  .rail-stop.is-last {
+    align-items: flex-end;
+    transform: translateX(-100%);
+  }
+
+  .rail-stop b {
+    font-weight: 600;
+  }
+
+  .rail-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 1px solid var(--muted-foreground);
+    border-radius: 999px;
+    background: var(--background);
+  }
+
+  .matrix {
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .matrix-row {
+    display: grid;
+    grid-template-columns: minmax(7rem, 9rem) 1fr 1fr minmax(4.5rem, 6rem);
+    grid-template-areas: 'name leg1 leg2 total';
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .matrix-head {
+    grid-template-areas: 'name leg1 leg2 total';
+    min-height: 3.125rem;
+  }
+
+  .matrix-foot {
+    grid-template-areas: 'name sum sum total';
+    min-height: 3.125rem;
+    border-bottom: 0;
+  }
+
+  .col-name {
+    grid-area: name;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+    padding-right: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .col-leg {
+    position: relative;
+    grid-area: leg1;
+    display: flex;
+    align-items: center;
+    min-height: 3.125rem;
+    padding-inline: 0.75rem;
+  }
+
+  .col-leg + .col-leg {
+    grid-area: leg2;
+    border-left: 1px dashed var(--border);
+  }
+
+  .col-total {
+    grid-area: total;
+    padding-left: 0.75rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .matrix-head .col-name,
+  .matrix-head .col-total {
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .matrix-head .col-leg {
+    gap: 0.55rem;
+  }
+
+  .leg-badge {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: var(--leg-color);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .leg-head-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .leg-head-label {
+    color: var(--muted-foreground);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .leg-head-total {
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .matrix-passenger .col-name {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+  }
+
+  .passenger-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    flex: none;
+    border-radius: 999px;
+    background: var(--passenger-color);
+  }
+
+  .leg-track {
+    position: absolute;
+    top: 50%;
+    right: 0.75rem;
+    left: 0.75rem;
+    height: 2px;
+    transform: translateY(-50%);
+    background: repeating-linear-gradient(
+      to right,
+      var(--border) 0 6px,
+      transparent 6px 12px
+    );
+  }
+
+  .leg-track-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--passenger-color);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .leg-track-fill.is-on {
+    transform: scaleX(1);
+  }
+
+  .leg-toggle {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-inline: auto;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .leg-toggle::before {
+    content: '';
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    background: var(--background);
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .leg-toggle:hover::before {
+    border-color: var(--muted-foreground);
+  }
+
+  .leg-toggle.is-on::before {
+    border-color: var(--passenger-color);
+    background: var(--passenger-color);
+  }
+
+  .leg-toggle svg {
+    position: absolute;
+    width: 0.8rem;
+    height: 0.8rem;
+    color: var(--background);
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+
+  .leg-toggle.is-on svg {
+    opacity: 1;
+  }
+
+  .matrix-passenger .col-total b {
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .matrix-passenger .col-total {
+    transition: color 120ms ease;
+  }
+
+  .matrix-passenger .col-total b.is-updated {
+    animation: total-pop 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes total-pop {
+    0% {
+      color: var(--foreground);
+    }
+
+    30% {
+      color: var(--primary);
+    }
+
+    100% {
+      color: var(--foreground);
+    }
+  }
+
+  .matrix-foot .col-name {
+    color: var(--foreground);
+    font-size: 0.8125rem;
+  }
+
+  .matrix-sum {
+    grid-area: sum;
+    align-self: center;
+    padding-inline: 0.75rem;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+  }
+
+  .matrix-foot .col-total b {
+    font-family: var(--font-heading);
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .demo-hint {
+    margin-top: 0.9rem;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+  }
+
+  .demo-alert {
+    min-height: 1rem;
+    margin-top: 0.35rem;
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .demo-alert:empty {
+    min-height: 0;
+    margin-top: 0;
+  }
+
+  @media (min-width: 640px) {
+    .route-demo {
+      padding-bottom: 1.25rem;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .demo-head {
+      align-items: flex-start;
+    }
+
+    .demo-reset {
+      flex: none;
+    }
+
+    .route-rail {
+      display: block;
+    }
+
+    .rail-track {
+      height: 2.2rem;
+    }
+
+    .rail-line {
+      top: 1.3rem;
+    }
+
+    .matrix-row,
+    .matrix-head,
+    .matrix-foot {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+        'name total'
+        'leg1 leg2';
+      row-gap: 0.25rem;
+      padding-block: 0.6rem;
+    }
+
+    .matrix-head {
+      grid-template-areas:
+        'name total'
+        'leg1 leg2';
+    }
+
+    .matrix-foot {
+      grid-template-areas:
+        'name total'
+        'sum sum';
+    }
+
+    .matrix-head .col-name,
+    .matrix-head .col-total {
+      align-self: center;
+    }
+
+    .matrix-head .col-leg {
+      min-height: 2.75rem;
+      padding-inline: 0;
+    }
+
+    .matrix-head .col-leg + .col-leg {
+      padding-left: 0.75rem;
+    }
+
+    .matrix-passenger .col-leg {
+      min-height: 2.75rem;
+      padding-inline: 0;
+    }
+
+    .matrix-passenger .col-leg + .col-leg {
+      padding-left: 0.75rem;
+    }
+
+    .matrix-passenger .col-name {
+      padding-right: 0.5rem;
+    }
+
+    .matrix-passenger .col-total {
+      padding-left: 0.5rem;
+    }
+
+    .matrix-sum {
+      padding: 0.35rem 0 0;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .demo-reset {
+      min-height: 2.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .leg-track-fill,
+    .leg-toggle::before,
+    .leg-toggle svg {
+      transition: none;
+    }
+
+    .matrix-passenger .col-total b.is-updated {
+      animation: none;
+    }
+  }
+</style>

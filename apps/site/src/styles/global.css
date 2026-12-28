@@ -36,42 +36,65 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  /* Warm paper instead of pure white: the marketing surface reads like a
+     printed itinerary, while the editor keeps its own neutral ground. */
+  --background: oklch(0.985 0.005 85);
+  --foreground: oklch(0.17 0.008 85);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.17 0.008 85);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.5 0.1 180);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --border: oklch(0.922 0 0);
-  --ring: oklch(0.65 0.08 180);
+  --popover-foreground: oklch(0.17 0.008 85);
+  --primary: oklch(0.46 0.095 180);
+  --primary-foreground: oklch(0.985 0.005 85);
+  --secondary: oklch(0.965 0.005 85);
+  --secondary-foreground: oklch(0.22 0.008 85);
+  --muted: oklch(0.96 0.005 85);
+  --muted-foreground: oklch(0.47 0.008 85);
+  --accent: oklch(0.96 0.005 85);
+  --accent-foreground: oklch(0.22 0.008 85);
+  --border: oklch(0.9 0.006 85);
+  --ring: oklch(0.55 0.08 180);
   --radius: 0.375rem;
+
+  /* Route identity, mirrored from the editor's marker palette. Badge colours
+     stay dark enough for white text in both themes; line colours invert. */
+  --route-1: #0f766e;
+  --route-2: #92400e;
+  --route-3: #1d4ed8;
+  --route-4: #be185d;
+  --route-5: #3f6212;
+  --route-6: #7c3aed;
+  --route-badge-1: #0f766e;
+  --route-badge-2: #92400e;
+  --route-badge-3: #1d4ed8;
+  --route-badge-4: #be185d;
+  --route-badge-5: #3f6212;
+  --route-badge-6: #7c3aed;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.72 0.11 180);
-  --primary-foreground: oklch(0.145 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --ring: oklch(0.65 0.08 180);
+  --background: oklch(0.155 0.006 85);
+  --foreground: oklch(0.97 0.004 85);
+  --card: oklch(0.205 0.006 85);
+  --card-foreground: oklch(0.97 0.004 85);
+  --popover: oklch(0.205 0.006 85);
+  --popover-foreground: oklch(0.97 0.004 85);
+  --primary: oklch(0.72 0.1 180);
+  --primary-foreground: oklch(0.155 0.006 85);
+  --secondary: oklch(0.26 0.006 85);
+  --secondary-foreground: oklch(0.97 0.004 85);
+  --muted: oklch(0.25 0.006 85);
+  --muted-foreground: oklch(0.72 0.006 85);
+  --accent: oklch(0.26 0.006 85);
+  --accent-foreground: oklch(0.97 0.004 85);
+  --border: oklch(1 0 0 / 12%);
+  --ring: oklch(0.7 0.07 180);
+  --route-1: #5eead4;
+  --route-2: #fbbf24;
+  --route-3: #93c5fd;
+  --route-4: #f9a8d4;
+  --route-5: #bef264;
+  --route-6: #c4b5fd;
 }
 
 @layer base {
@@ -81,15 +104,28 @@
 
   html {
     @apply bg-background font-sans text-foreground antialiased;
+    overflow-x: clip;
+    scroll-behavior: smooth;
   }
 
   body {
     @apply bg-background text-foreground;
   }
 
+  :where(a, button, summary):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
   ::selection {
     background: var(--primary);
     color: var(--primary-foreground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 

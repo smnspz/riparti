@@ -8,7 +8,7 @@ export type Theme = 'system' | 'light' | 'dark'
 export type ResolvedTheme = 'light' | 'dark'
 
 /** Local storage key holding the theme choice. */
-const STORAGE_KEY = 'backseat.theme'
+const STORAGE_KEY = 'riparti.theme'
 
 /** Theme used before the user makes a choice. */
 const DEFAULT_THEME: Theme = 'system'

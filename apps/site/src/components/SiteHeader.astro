@@ -13,40 +13,274 @@ const copy = ui[lang]
 const otherLang: Language = lang === 'it' ? 'en' : 'it'
 ---
 
-<header
-  class="border-b border-border bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60"
->
-  <div
-    class="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-5 py-4"
-  >
-    <a
-      href={copy.homeHref}
-      class="font-heading text-lg font-semibold tracking-tight text-foreground"
-    >
-      Riparti
+<header class="site-header">
+  <div class="site-header__inner">
+    <a href={copy.homeHref} class="brand">
+      <svg
+        class="brand-mark"
+        viewBox="0 0 28 28"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M4.5 21.5 10 14.5l5.5 2.5L23.5 7" />
+        <circle cx="4.5" cy="21.5" r="2.2" fill="currentColor" stroke="none" />
+        <circle cx="10" cy="14.5" r="2.2" fill="currentColor" stroke="none" />
+        <circle cx="15.5" cy="17" r="2.2" fill="currentColor" stroke="none" />
+        <circle cx="23.5" cy="7" r="2.2" />
+      </svg>
+      <span>Riparti</span>
     </a>
 
-    <nav class="flex items-center gap-4 text-sm" aria-label={copy.navLabel}>
-      <a
-        href={copy.privacyHref}
-        class="text-muted-foreground transition-colors hover:text-foreground"
-      >
+    <nav class="site-nav" aria-label={copy.navLabel}>
+      <a href={copy.faqHref} class="nav-link">
+        {copy.faqShort}
+      </a>
+
+      <a href={copy.privacyHref} class="nav-link nav-privacy">
         {copy.privacy}
       </a>
+
       <a
         href={alternatePath}
         hreflang={otherLang}
         lang={otherLang}
-        class="text-muted-foreground transition-colors hover:text-foreground"
+        class="nav-link"
       >
         {copy.languageName}
       </a>
-      <a
-        href={copy.appHref}
-        class="rounded-md bg-primary px-3 py-1.5 font-medium text-primary-foreground transition-opacity hover:opacity-90"
+
+      <button
+        type="button"
+        class="theme-toggle"
+        data-theme-toggle
+        data-label-dark={copy.themeToDark}
+        data-label-light={copy.themeToLight}
+        aria-label={copy.themeToDark}
       >
+        <svg
+          class="icon-moon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+        <svg
+          class="icon-sun"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" />
+          <path d="M12 20v2" />
+          <path d="m4.93 4.93 1.42 1.42" />
+          <path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" />
+          <path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" />
+          <path d="m19.07 4.93-1.41 1.41" />
+        </svg>
+      </button>
+
+      <a href={copy.appHref} class="nav-cta">
         {copy.appCta}
       </a>
     </nav>
   </div>
 </header>
+
+<script>
+  const root = document.documentElement
+  const toggles = document.querySelectorAll<HTMLButtonElement>(
+    '[data-theme-toggle]',
+  )
+
+  /** Keep the toggle's accessible name in sync with the current theme. */
+  function syncThemeLabels(): void {
+    const isDark = root.classList.contains('dark')
+    toggles.forEach((toggle) => {
+      toggle.setAttribute(
+        'aria-label',
+        (isDark ? toggle.dataset.labelLight : toggle.dataset.labelDark) ?? '',
+      )
+    })
+  }
+
+  toggles.forEach((toggle) => {
+    toggle.addEventListener('click', () => {
+      const isDark = !root.classList.contains('dark')
+      root.classList.toggle('dark', isDark)
+      root.style.colorScheme = isDark ? 'dark' : 'light'
+
+      try {
+        localStorage.setItem('riparti.theme', isDark ? 'dark' : 'light')
+      } catch {
+        // Storage can be unavailable; the theme still applies to this page
+      }
+
+      syncThemeLabels()
+    })
+  })
+
+  syncThemeLabels()
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid var(--border);
+    background: var(--background);
+  }
+
+  .site-header__inner {
+    display: flex;
+    width: 100%;
+    max-width: 64rem;
+    margin-inline: auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1.25rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--foreground);
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .brand-mark {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--primary);
+  }
+
+  .site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.35rem 1rem;
+    font-size: 0.8125rem;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    color: var(--muted-foreground);
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+
+  .nav-link:hover {
+    color: var(--foreground);
+  }
+
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .theme-toggle:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+
+  .theme-toggle svg {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  .theme-toggle .icon-sun {
+    display: none;
+  }
+
+  :global(.dark) .theme-toggle .icon-sun {
+    display: block;
+  }
+
+  :global(.dark) .theme-toggle .icon-moon {
+    display: none;
+  }
+
+  .nav-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    border-radius: calc(var(--radius) * 1.3);
+    padding: 0.35rem 0.8rem;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background-color 160ms ease,
+      opacity 160ms ease;
+  }
+
+  .nav-cta:hover {
+    background: color-mix(in oklch, var(--primary) 86%, var(--foreground));
+  }
+
+  @media (pointer: coarse) {
+    .nav-link {
+      min-height: 2.75rem;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .site-header__inner {
+      padding-inline: 1rem;
+    }
+
+    .nav-privacy {
+      display: none;
+    }
+
+    .site-nav {
+      gap: 0.25rem 0.75rem;
+    }
+
+    .theme-toggle {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
+    .nav-cta {
+      min-height: 2.75rem;
+    }
+  }
+</style>

@@ -1,0 +1,812 @@
+---
+import type { Language } from '../i18n/ui'
+import { ui } from '../i18n/ui'
+import { faqCopy } from '../lib/faq'
+
+interface Props {
+  lang: Language
+}
+
+const { lang } = Astro.props
+const copy = faqCopy[lang]
+const chrome = ui[lang]
+
+// Number the entries once across the catalogue, so cross-references stay stable
+let answered = 0
+const numberedGroups = copy.groups.map((group, groupIndex) => {
+  const entries = group.entries.map((entry, entryIndex) => ({
+    ...entry,
+    number: String(answered + entryIndex + 1).padStart(2, '0'),
+  }))
+  answered += group.entries.length
+  return {
+    ...group,
+    index: String(groupIndex + 1).padStart(2, '0'),
+    entries,
+  }
+})
+
+const totalAnswers = answered
+---
+
+<div class="faq-page">
+  <header class="hero">
+    <div class="hero-copy">
+      <h1>{copy.title}</h1>
+      <p class="hero-lead">{copy.lead}</p>
+    </div>
+
+    <dl class="hero-meta">
+      <div>
+        <dt>{copy.answersLabel}</dt>
+        <dd>{totalAnswers}</dd>
+      </div>
+      <div>
+        <dt>{copy.sectionsLabel}</dt>
+        <dd>{copy.groups.length}</dd>
+      </div>
+      <div>
+        <dt>{copy.accountLabel}</dt>
+        <dd>{copy.accountValue}</dd>
+      </div>
+    </dl>
+  </header>
+
+  <div class="catalogue">
+    <nav id="faq-index" class="index" aria-label={copy.indexAria}>
+      <p class="index-label">{copy.indexLabel}</p>
+      <ul>
+        {
+          numberedGroups.map((group) => (
+            <li>
+              <a href={`#faq-${group.id}`} data-faq-link={group.id}>
+                <span class="tab-num">{group.index}</span>
+                <span class="tab-name">{group.title}</span>
+                <span
+                  class="tab-count"
+                  aria-label={`${group.entries.length} ${copy.questionsLabel}`}
+                >
+                  {group.entries.length}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="groups">
+      {
+        numberedGroups.map((group, groupIndex) => (
+          <section
+            id={`faq-${group.id}`}
+            class="group"
+            data-faq-group={group.id}
+            aria-labelledby={`faq-${group.id}-title`}
+          >
+            <header class="group-head">
+              <span class="group-num">{group.index}</span>
+              <h2 id={`faq-${group.id}-title`}>{group.title}</h2>
+              <span class="group-count">
+                {group.entries.length} {copy.questionsLabel}
+              </span>
+            </header>
+            <p class="group-intro">{group.intro}</p>
+
+            <div class="entries">
+              {group.entries.map((entry, entryIndex) => (
+                <details
+                  id={`q-${entry.id}`}
+                  class="entry"
+                  open={groupIndex === 0 && entryIndex === 0}
+                >
+                  <summary>
+                    <span class="qnum">{entry.number}</span>
+                    <span class="question">{entry.question}</span>
+                    <svg
+                      class="plus"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M10 4v12" />
+                      <path d="M4 10h12" />
+                    </svg>
+                  </summary>
+
+                  <div class="answer">
+                    <p>{entry.answer}</p>
+                    {entry.also && (
+                      <p class="also">
+                        <span>{copy.alsoLabel}</span>
+                        <a href={entry.also.href}>
+                          {entry.also.label}
+                          <svg
+                            viewBox="0 0 20 20"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M4 10h12" />
+                            <path d="m11 5 5 5-5 5" />
+                          </svg>
+                        </a>
+                      </p>
+                    )}
+                  </div>
+                </details>
+              ))}
+            </div>
+
+            <a class="back" href="#faq-index">
+              {copy.backToIndex}
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M10 16V4" />
+                <path d="m5 9 5-5 5 5" />
+              </svg>
+            </a>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+
+  <section class="closing" aria-labelledby="faq-closing-title">
+    <div class="closing-copy">
+      <h2 id="faq-closing-title">{copy.closingTitle}</h2>
+      <p>{copy.closingLead}</p>
+    </div>
+    <div class="closing-actions">
+      <a class="button" href={chrome.appHref}>
+        {copy.closingCta}
+        <svg
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 10h12" />
+          <path d="m11 5 5 5-5 5" />
+        </svg>
+      </a>
+      <span class="closing-note">{copy.closingNote}</span>
+    </div>
+  </section>
+</div>
+
+<script>
+  const links = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('[data-faq-link]'),
+  )
+  const groups = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-faq-group]'),
+  )
+
+  /** Mark the catalogue tab matching the group in view. */
+  let activeId: string | undefined
+
+  /** On a narrow screen, bring the active chip into the horizontal rail. */
+  function revealTab(link: HTMLAnchorElement): void {
+    const list = link.closest('ul')
+    if (!(list instanceof HTMLUListElement)) return
+    if (list.scrollWidth <= list.clientWidth) return
+    const listBox = list.getBoundingClientRect()
+    const linkBox = link.getBoundingClientRect()
+    if (linkBox.left >= listBox.left && linkBox.right <= listBox.right) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    list.scrollTo({
+      left:
+        list.scrollLeft +
+        linkBox.left -
+        listBox.left -
+        (listBox.width - linkBox.width) / 2,
+      behavior: reduced ? 'auto' : 'smooth',
+    })
+  }
+
+  function setActive(id: string | undefined): void {
+    if (id !== activeId) {
+      activeId = id
+      const activeLink = links.find((link) => link.dataset.faqLink === id)
+      if (activeLink !== undefined) revealTab(activeLink)
+    }
+
+    for (const link of links) {
+      const active = link.dataset.faqLink === id
+      link.classList.toggle('is-active', active)
+      if (active) {
+        link.setAttribute('aria-current', 'true')
+      } else {
+        link.removeAttribute('aria-current')
+      }
+    }
+  }
+
+  let ticking = false
+
+  function updateActive(): void {
+    // A little below the sticky header: the group under it is the one being read
+    const marker = 140
+    let current = groups[0]?.dataset.faqGroup
+    for (const group of groups) {
+      if (group.getBoundingClientRect().top <= marker) {
+        current = group.dataset.faqGroup
+      }
+    }
+    setActive(current)
+  }
+
+  function requestUpdate(): void {
+    if (ticking) return
+    ticking = true
+    requestAnimationFrame(() => {
+      updateActive()
+      ticking = false
+    })
+  }
+
+  /** Opening a linked answer is an enhancement; the anchor works without it. */
+  function openHashDisclosure(): void {
+    const id = window.location.hash.slice(1)
+    if (id === '') return
+    const target = document.getElementById(id)
+    if (target instanceof HTMLDetailsElement) {
+      target.open = true
+    }
+  }
+
+  document.addEventListener('click', (event) => {
+    const element = event.target
+    if (!(element instanceof Element)) return
+    const link = element.closest('a[href^="#"]')
+    if (!(link instanceof HTMLAnchorElement)) return
+    const id = link.getAttribute('href')?.slice(1)
+    if (id === undefined || id === '') return
+    const target = document.getElementById(id)
+    if (target instanceof HTMLDetailsElement) {
+      target.open = true
+    }
+  })
+
+  window.addEventListener('hashchange', openHashDisclosure)
+  window.addEventListener('scroll', requestUpdate, { passive: true })
+  window.addEventListener('resize', requestUpdate)
+
+  openHashDisclosure()
+  updateActive()
+</script>
+
+<style>
+  .faq-page {
+    color: var(--foreground);
+  }
+
+  /* Title and the three catalogue facts */
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    align-items: end;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    padding-top: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .hero h1 {
+    max-width: 14ch;
+    font-family: var(--font-heading);
+    font-size: clamp(2.5rem, 6.4vw, 4.25rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 0.96;
+    text-wrap: balance;
+  }
+
+  .hero-lead {
+    max-width: 42rem;
+    margin-top: 1rem;
+    color: var(--muted-foreground);
+    font-size: clamp(1.0625rem, 1.6vw, 1.2rem);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .hero-meta {
+    display: grid;
+    align-self: end;
+    margin: 0;
+    border-left: 1px solid var(--border);
+    padding-left: 1.25rem;
+  }
+
+  .hero-meta div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--border);
+    padding-block: 0.55rem;
+  }
+
+  .hero-meta div:first-child {
+    border-top: 1px solid var(--border);
+  }
+
+  .hero-meta dt {
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  .hero-meta dd {
+    margin: 0;
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Catalogue: tab rail plus reading column */
+
+  .catalogue {
+    display: grid;
+    grid-template-columns: 18.25rem minmax(0, 1fr);
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    margin-top: clamp(2.5rem, 5vw, 3.75rem);
+    border-top: 1px solid var(--border);
+  }
+
+  .index {
+    position: sticky;
+    top: 6rem;
+    align-self: start;
+    padding-top: 0.5rem;
+  }
+
+  .index-label {
+    margin: 0;
+    padding: 1rem 0 0.6rem;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .index ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .index a {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.6rem;
+    min-height: 3.25rem;
+    border-bottom: 1px solid var(--border);
+    padding: 0.9rem 0.85rem 0.9rem 0.9rem;
+    color: var(--muted-foreground);
+    text-decoration: none;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .index li:first-child a {
+    border-top: 1px solid var(--border);
+  }
+
+  .index a:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+
+  .index a.is-active {
+    background: var(--card);
+    box-shadow: inset 0 -2px 0 var(--primary);
+    color: var(--foreground);
+  }
+
+  .tab-num {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  .index a.is-active .tab-num {
+    color: var(--primary);
+  }
+
+  .tab-name {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .tab-count {
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .groups {
+    min-width: 0;
+  }
+
+  .group {
+    padding-top: 1.5rem;
+    scroll-margin-top: 5.5rem;
+  }
+
+  .group + .group {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    border-top: 1px solid var(--border);
+  }
+
+  .group-head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.9rem;
+  }
+
+  .group-num {
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  .group h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .group-count {
+    margin-left: auto;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .group-intro {
+    max-width: 42rem;
+    margin: 0.9rem 0 0;
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .entries {
+    margin-top: 1.1rem;
+  }
+
+  .entry {
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: 5.5rem;
+  }
+
+  .entry summary {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) 1.1rem;
+    align-items: start;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding: 0.95rem 0;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .entry summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .qnum {
+    padding-top: 0.15rem;
+    color: var(--muted-foreground);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  .question {
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+
+  .plus {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-top: 0.2rem;
+    color: var(--muted-foreground);
+    transition:
+      transform 180ms ease,
+      color 160ms ease;
+  }
+
+  .entry summary:hover .plus {
+    color: var(--primary);
+  }
+
+  .entry[open] summary .plus {
+    transform: rotate(45deg);
+  }
+
+  .answer {
+    padding: 0 0 1.25rem 3.25rem;
+  }
+
+  .answer p {
+    max-width: 42rem;
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .also {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.7rem;
+    font-size: 0.8125rem;
+  }
+
+  .also span {
+    color: var(--muted-foreground);
+  }
+
+  .also a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--primary);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .also svg {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 1rem;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+
+  .back:hover {
+    color: var(--primary);
+  }
+
+  .back svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  /* Closing sheet */
+
+  .closing {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem 2.5rem;
+    margin-top: clamp(3rem, 6vw, 5rem);
+    border-block: 1px solid var(--border);
+    padding-block: clamp(2.25rem, 4vw, 3rem);
+  }
+
+  .closing::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    z-index: -1;
+    width: 100vw;
+    transform: translateX(-50%);
+    background: color-mix(in oklch, var(--primary) 4%, var(--background));
+  }
+
+  .closing h2 {
+    max-width: 16ch;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .closing p {
+    margin: 0.6rem 0 0;
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .closing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    border-radius: calc(var(--radius) * 1.4);
+    padding: 0.65rem 1.1rem;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color 160ms ease;
+  }
+
+  .button:hover {
+    background: color-mix(in oklch, var(--primary) 86%, var(--foreground));
+  }
+
+  .button svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .closing-note {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+  }
+
+  @media (max-width: 899px) {
+    .hero {
+      grid-template-columns: 1fr;
+      align-items: start;
+      gap: 1.75rem;
+    }
+
+    .hero-meta {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-left: 0;
+      border-top: 1px solid var(--border);
+      padding-left: 0;
+    }
+
+    .hero-meta div {
+      display: block;
+      border-bottom: 0;
+      padding: 0.75rem 0 0;
+    }
+
+    .hero-meta div:first-child {
+      border-top: 0;
+    }
+
+    .hero-meta dd {
+      margin-top: 0.2rem;
+    }
+
+    .catalogue {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .index {
+      position: static;
+      min-width: 0;
+    }
+
+    .index ul {
+      display: flex;
+      gap: 0.5rem;
+      margin-inline: -1.25rem;
+      max-width: calc(100% + 2.5rem);
+      overflow-x: auto;
+      padding: 0.6rem 1.25rem 0.9rem;
+      scrollbar-width: none;
+    }
+
+    .index ul::-webkit-scrollbar {
+      display: none;
+    }
+
+    .index a {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 2.75rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.55rem 0.85rem;
+      white-space: nowrap;
+    }
+
+    .index li:first-child a {
+      border-top: 1px solid var(--border);
+    }
+
+    .index a.is-active {
+      border-color: var(--primary);
+      box-shadow: none;
+    }
+
+    .tab-name {
+      font-size: 0.875rem;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .entry summary {
+      grid-template-columns: 2.1rem minmax(0, 1fr) 1.1rem;
+      gap: 0.6rem;
+    }
+
+    .answer {
+      padding-left: 2.7rem;
+    }
+
+    .group-head {
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .closing {
+      align-items: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .index a,
+    .plus,
+    .back,
+    .button {
+      transition: none;
+    }
+  }
+</style>

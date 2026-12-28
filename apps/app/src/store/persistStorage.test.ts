@@ -33,33 +33,33 @@ describe('createDebouncedStorage', () => {
     const memory = createMemoryStorage()
     const storage = createDebouncedStorage(memory, 300)
 
-    storage.setItem('backseat.trip', 'first')
-    storage.setItem('backseat.trip', 'second')
+    storage.setItem('riparti.trip', 'first')
+    storage.setItem('riparti.trip', 'second')
 
-    expect(memory.values.has('backseat.trip')).toBe(false)
-    expect(storage.getItem('backseat.trip')).toBe('second')
+    expect(memory.values.has('riparti.trip')).toBe(false)
+    expect(storage.getItem('riparti.trip')).toBe('second')
 
     vi.advanceTimersByTime(300)
-    expect(memory.values.get('backseat.trip')).toBe('second')
+    expect(memory.values.get('riparti.trip')).toBe('second')
   })
 
   it('writes pending values when flushed early', () => {
     const memory = createMemoryStorage()
     const storage = createDebouncedStorage(memory, 300)
 
-    storage.setItem('backseat.trip', 'saved')
+    storage.setItem('riparti.trip', 'saved')
     storage.flush()
 
-    expect(memory.values.get('backseat.trip')).toBe('saved')
+    expect(memory.values.get('riparti.trip')).toBe('saved')
   })
 
   it('removes a key immediately', () => {
     const memory = createMemoryStorage()
     const storage = createDebouncedStorage(memory, 300)
 
-    memory.values.set('backseat.trip', 'stale')
-    storage.removeItem('backseat.trip')
+    memory.values.set('riparti.trip', 'stale')
+    storage.removeItem('riparti.trip')
 
-    expect(memory.values.has('backseat.trip')).toBe(false)
+    expect(memory.values.has('riparti.trip')).toBe(false)
   })
 })

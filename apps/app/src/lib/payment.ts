@@ -1,5 +1,5 @@
 /** Local storage key holding the PayPal.Me handle. */
-const PAYPAL_HANDLE_STORAGE_KEY = 'backseat.paypalHandle'
+const PAYPAL_HANDLE_STORAGE_KEY = 'riparti.paypalHandle'
 
 /**
  * Valid PayPal.Me handle: letters and numbers, up to 20 characters.

@@ -14,7 +14,7 @@ import {
 } from './messages'
 
 /** Local storage key holding the selected language. */
-const STORAGE_KEY = 'backseat.language'
+const STORAGE_KEY = 'riparti.language'
 
 /** Language used before the user makes a choice. */
 const DEFAULT_LANGUAGE: Language = 'it'

@@ -8,7 +8,7 @@ vi.mock('@/lib/routing', () => ({
 }))
 
 /** Storage key holding the saved trip. */
-const STORAGE_KEY = 'backseat.trip'
+const STORAGE_KEY = 'riparti.trip'
 
 /**
  * Build an in-memory stand-in for local storage.

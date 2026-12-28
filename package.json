@@ -11,10 +11,11 @@
     "dev": "pnpm --filter @riparti/app dev",
     "dev:app": "pnpm --filter @riparti/app dev",
     "dev:site": "pnpm --filter @riparti/site dev",
-    "build": "pnpm build:site && pnpm build:app && node scripts/assemble-site.mjs",
+    "build": "pnpm build:site && pnpm build:app",
     "build:app": "pnpm --filter @riparti/app build",
     "build:site": "pnpm --filter @riparti/site build",
     "preview": "pnpm --filter @riparti/site preview",
+    "preview:app": "pnpm --filter @riparti/app preview",
     "test": "pnpm -r --if-present run test",
     "lint": "pnpm -r --if-present run lint"
   }

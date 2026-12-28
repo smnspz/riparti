@@ -29,6 +29,7 @@ const alternate = Astro.site
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -42,12 +43,12 @@ const alternate = Astro.site
 
     <meta
       name="theme-color"
-      content="#ffffff"
+      content="#fbfaf7"
       media="(prefers-color-scheme: light)"
     />
     <meta
       name="theme-color"
-      content="#0a0a0a"
+      content="#121110"
       media="(prefers-color-scheme: dark)"
     />
 
@@ -61,7 +62,7 @@ const alternate = Astro.site
     <script is:inline>
       // Apply the saved or system theme before the first paint
       try {
-        const stored = localStorage.getItem('backseat.theme')
+        const stored = localStorage.getItem('riparti.theme')
         const dark =
           stored === 'dark' ||
           (stored !== 'light' &&
